@@ -3,8 +3,6 @@
 **JavaScript / Front-end Tech Lead** (Vue.js + Vuetify, Angular, React), with hands-on **full-stack Node.js** experience.  
 I help teams ship robust **business web applications**: quality, DX, performance and **delivery** (CI/CD, standards, mentoring).
 
-> 🎨 **Open source:** [365 Day & Night](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext), a VS Code extension with 48 themes designed for accessibility, listed in the [VS Code documentation](https://code.visualstudio.com/docs/configure/accessibility/accessibility#_recommended-themes-for-color-vision-accessibility) under "Recommended themes for color vision accessibility".
-
 <p align="left">
   <a href="https://www.linkedin.com/in/mickaellherminez/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-0A66C2?logo=linkedin&logoColor=white&style=for-the-badge"></a>
   <a href="https://stackoverflow.com/users/10165426/mickael-lherminez"><img alt="Stack Overflow" src="https://img.shields.io/badge/Stack%20Overflow-F58025?logo=stackoverflow&logoColor=white&style=for-the-badge"></a>
@@ -13,7 +11,13 @@ I help teams ship robust **business web applications**: quality, DX, performance
 
 ---
 
-## Open source in numbers
+## Open source highlights
+
+- **Featured in the official VS Code accessibility docs** with [365 Day & Night](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext), under [recommended themes for color vision accessibility](https://code.visualstudio.com/docs/configure/accessibility/accessibility#_recommended-themes-for-color-vision-accessibility).
+- **48 VS Code themes, 20,316 automated checks passed.** The [public audit report](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext/blob/main/docs/AUDIT.md) covers WCAG contrast and color vision deficiency simulations. The audit must pass before publication.
+- **Open-source tooling for other theme maintainers.** I turned the audit into [vscode-theme-audit](https://github.com/mickaellherminez/vscode-theme-audit), an npm CLI and GitHub Action that can check themes in CI.
+
+### GitHub and npm in numbers
 
 <!-- profile-stats:start -->
 
@@ -85,7 +89,7 @@ npm downloads since first publication across [example-node-modules](https://www.
 ### 365 Day & Night — accessible VS Code themes · [repository](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext) · [website](https://365daynight.mickaellherminez.net)
 
 - 48 themes: the 12 months in Light, Dark, High Contrast and High Contrast Light, with automatic day/night switching
-- Automated audit of 13,212 checks (WCAG contrast, color vision deficiency simulations) enforced in CI: any regression blocks the release ([audit report](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext/blob/main/docs/AUDIT.md))
+- Automated checks for WCAG contrast and color vision deficiency simulations run in CI and must pass before each publication ([audit report](https://github.com/mickaellherminez/365-daynight-vscode-theme-ext/blob/main/docs/AUDIT.md))
 - Published on the VS Marketplace and Open VSX, 1,000+ installs (November 2026), website and README in 10 languages, including Arabic
 - **Stack**: JavaScript (VS Code extension API), Python, GitHub Actions
 
