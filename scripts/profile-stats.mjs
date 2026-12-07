@@ -1,7 +1,10 @@
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
 
 const owner = 'mickaellherminez';
 const npmMaintainer = 'mlherminez';
@@ -71,29 +74,35 @@ async function downloadsSincePublication(name) {
   return total;
 }
 
-function sourceStats(repositories) {
+async function sourceStats(repositories) {
   const workspace = mkdtempSync(join(tmpdir(), 'profile-stats-'));
   const languages = new Map();
   try {
-    for (const repo of repositories) {
-      if (repo.size === 0) continue;
-      const directory = join(workspace, String(repo.id));
-      execFileSync('git', [
-        'clone', '--quiet', '--depth=1', '--single-branch', '--no-tags',
-        `https://github.com/${owner}/${repo.name}.git`, directory,
-      ], { timeout: 120_000 });
-      const output = execFileSync('cloc', [
-        '--quiet', '--json', '--vcs=git', '--no-autogen',
-        '--exclude-dir=node_modules,vendor,dist,build,coverage,.cache,.next',
-        '--exclude-lang=Markdown,JSON,YAML,TOML,XML,SVG,Text',
-        '.',
-      ], { cwd: directory, encoding: 'utf8', timeout: 120_000 });
-      const counts = output.trim() ? JSON.parse(output) : {};
-      for (const [language, row] of Object.entries(counts)) {
-        if (language === 'header' || language === 'SUM' || row.code <= 0) continue;
-        languages.set(language, (languages.get(language) ?? 0) + row.code);
+    const queue = repositories.filter((repo) => repo.size > 0);
+    async function countRepositories() {
+      for (let repo = queue.shift(); repo; repo = queue.shift()) {
+        const directory = join(workspace, String(repo.id));
+        await run('git', [
+          'clone', '--quiet', '--depth=1', '--single-branch', '--no-tags',
+          `https://github.com/${owner}/${repo.name}.git`, directory,
+        ], { timeout: 120_000 });
+        const { stdout } = await run('cloc', [
+          '--quiet', '--json', '--vcs=git', '--no-autogen',
+          '--exclude-dir=node_modules,vendor,dist,build,coverage,.cache,.next',
+          '--exclude-lang=Markdown,JSON,YAML,TOML,XML,SVG,Text,CSV,TSV,INI',
+          '.',
+        ], { cwd: directory, encoding: 'utf8', timeout: 120_000 });
+        const counts = stdout.trim() ? JSON.parse(stdout) : {};
+        for (const [language, row] of Object.entries(counts)) {
+          if (language === 'header' || language === 'SUM' || row.code <= 0) continue;
+          languages.set(language, (languages.get(language) ?? 0) + row.code);
+        }
+        rmSync(directory, { recursive: true, force: true });
       }
-      rmSync(directory, { recursive: true, force: true });
+    }
+    const workers = await Promise.allSettled(Array.from({ length: 4 }, countRepositories));
+    for (const worker of workers) {
+      if (worker.status === 'rejected') throw worker.reason;
     }
   } finally {
     rmSync(workspace, { recursive: true, force: true });
@@ -114,7 +123,7 @@ if (readme.split(start).length !== 2 || readme.split(end).length !== 2 || endInd
 const [repositories, packages] = await Promise.all([publicRepositories(), npmPackages()]);
 if (repositories.length === 0) throw new Error('No public repositories returned');
 const counts = await Promise.all(packages.map(downloadsSincePublication));
-const languages = sourceStats(repositories);
+const languages = await sourceStats(repositories);
 const downloads = counts.reduce((total, count) => total + count, 0);
 const stars = repositories.reduce((total, repo) => total + repo.stargazers_count, 0);
 const lines = languages.reduce((total, [, count]) => total + count, 0);
