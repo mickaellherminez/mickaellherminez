@@ -13,6 +13,22 @@ I help teams ship robust **business web applications**: quality, DX, performance
 
 ---
 
+## Open source in numbers
+
+<!-- profile-stats:start -->
+
+| npm downloads | Public repositories | GitHub stars | Languages |
+| ---: | ---: | ---: | ---: |
+| **2,191** | **22** | **6** | **13** |
+
+**56,955 lines of code.** Most used by line count: JavaScript, TypeScript, Python, Vuejs Component, CSS.
+
+npm downloads since first publication across [example-node-modules](https://www.npmjs.com/package/example-node-modules), [vscode-theme-audit](https://www.npmjs.com/package/vscode-theme-audit). GitHub figures cover my public repositories, excluding forks. Code counts use tracked files on the default branches, excluding comments, blank lines, common build folders and common data formats.
+
+<!-- profile-stats:end -->
+
+---
+
 ## 🧠 What I do (and what teams often trust me with)
 
 - **Front-end architecture** for data-driven apps: components, state, routing, conventions, design system
