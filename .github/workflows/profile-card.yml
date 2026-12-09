@@ -1,0 +1,76 @@
+name: Profile card
+
+# Only the schedule and a manual click can start this: never a pull request or a fork.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      rebaseline:
+        description: Accept figures that dropped by more than 20%
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: profile-card
+
+# Two jobs, so that no step can both read private data and push code:
+#  - collect holds the GitHub App key (read-only, one-hour tokens) but can only read this repository;
+#  - publish can push to master but never sees the key or a token.
+# The only thing passed between them is the figures, checked again before use.
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # APP_ID and APP_PRIVATE_KEY live in this environment, which must be restricted to the master branch.
+    environment: stats
+    permissions:
+      contents: read
+    outputs:
+      stats: ${{ steps.collect.outputs.stats }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        run: node --test
+
+      - name: Collect figures (totals only)
+        id: collect
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          REBASELINE: ${{ inputs.rebaseline }}
+        run: node scripts/collect.mjs
+
+  publish:
+    needs: collect
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Check and store the figures
+        env:
+          STATS: ${{ needs.collect.outputs.stats }}
+        run: node scripts/store-stats.mjs
+
+      - name: Draw the card
+        run: node scripts/render.mjs
+
+      # Nothing is committed when only the date changed: store-stats.mjs then leaves stats.json as it was.
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stats.json assets/profile-night.svg assets/profile-day.svg
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: refresh profile card"
+          git push
