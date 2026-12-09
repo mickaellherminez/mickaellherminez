@@ -1,6 +1,6 @@
 # Carte de profil : installation et sécurité
 
-Chaque jour, GitHub Actions relit les chiffres, redessine `assets/profile-night.svg` et `assets/profile-day.svg`, puis les enregistre sur `master`. Si seule la date a changé, rien n'est enregistré : pas de commit vide.
+Chaque jour, GitHub Actions relit les chiffres, redessine la carte en anglais (`assets/profile-night.svg`, `assets/profile-day.svg`) et en français (`assets/profile-night-fr.svg`, `assets/profile-day-fr.svg`), puis les enregistre sur `master`. Si seule la date a changé, rien n'est enregistré : pas de commit vide.
 
 ## Installation (une seule fois)
 
@@ -73,7 +73,7 @@ Compter les lignes demanderait de lire le code de tous les dépôts. La carte ut
 - les fichiers tiers, générés et de documentation sont déjà exclus par GitHub ;
 - tous les auteurs sont comptés, pas seulement vous.
 
-Le nombre de lignes affiché est une **estimation** : la taille divisée par `bytesPerLine` (dans `data/config.json`), arrondie au millier et précédée de `≈`. La valeur 45 vient d'une mesure faite en décembre 2026 sur ces mêmes dépôts : 37,0 Mo pour environ 817 000 lignes comptées par `cloc`.
+Le nombre de lignes affiché est une **estimation** : la taille divisée par `bytesPerLine` (dans `data/config.json`), arrondie au millier et précédée de `~`. La valeur 45 vient d'une mesure faite en décembre 2026 sur ces mêmes dépôts : 37,0 Mo pour environ 817 000 lignes comptées par `cloc`.
 
 ## Années d'expérience
 

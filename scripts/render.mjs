@@ -15,7 +15,71 @@ const W = 1200;
 const MONO = "'JetBrains Mono', monospace";
 const SANS = "'DM Sans', sans-serif";
 const DISP = "'Bricolage Grotesque', sans-serif";
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// Every word on the card, per language. Theme variant names (Light, Dark…) and the job title stay in English.
+const I18N = {
+  en: {
+    locale: "en-GB",
+    sep: ",",
+    decimal: ".",
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    wheel: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
+    tagline: "I build interfaces people can read, and the tools that prove it.",
+    themes: (k) => [`${k} accessible VS Code themes:`, "12 months, each in Light, Dark", "and two High Contrast variants."],
+    box: ["Recommended in the", "official VS Code docs", "for color vision accessibility"],
+    thisMonth: (m) => `this month · ${m}`,
+    days: (exact) => ["days of building", exact ? "and counting" : "so far"],
+    since: (years, start) => `${years} years · since ${start}`,
+    sinceYear: (years, year) => `${years}+ years · since ${year}`,
+    startMonth: (d) => `${d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }).slice(0, 3)} ${d.getUTCFullYear()}`,
+    updated: ["repositories updated", "in the last 12 months"],
+    split: (pub, priv) => `${pub} public · ${priv} private`,
+    npmOne: (name) => ["npm downloads of", name],
+    npmOneCaption: "all-time total",
+    npmMany: (k) => ["npm downloads", `across ${k} packages`],
+    checks: ["automated theme", "checks passed"],
+    of: (a, b) => `${a} of ${b}`,
+    codeLabel: (repos) => `lines of code (estimated), ${repos} non-fork repos`,
+    codeDetail: (mb, k) => `${mb} MB in ${k} languages · GitHub Linguist`,
+    contributions: ["pull requests opened", "merged in 12 months", "issues opened"],
+    repos: (pub, priv) => `repos · ${pub} public, ${priv} private`,
+    footer: (date) => `Checked daily · last change ${date}`,
+    privacy: "private repos are counted, never named",
+    alt: (themes, npm, updated, passed) =>
+      `Mickaël Lherminez, Senior Frontend Engineer and Tech Lead. 365 Day & Night, ${themes} themes, recommended in the VS Code docs. ${npm} npm downloads, ${updated} repositories updated in 12 months, ${passed} automated checks passed.`,
+  },
+  fr: {
+    locale: "fr-FR",
+    sep: " ", // no-break space: the fonts have no narrow no-break space
+    decimal: ",",
+    months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    wheel: ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛ", "SEP", "OCT", "NOV", "DÉC"],
+    tagline: "Je conçois des interfaces lisibles par tous, et les outils qui le prouvent.",
+    themes: (k) => [`${k} thèmes VS Code accessibles :`, "les 12 mois, chacun en Light, Dark", "et deux variantes High Contrast."],
+    box: ["Recommandé dans la", "doc officielle VS Code", "pour la vision des couleurs"],
+    thisMonth: (m) => `ce mois-ci · ${m}`,
+    days: (exact) => ["jours à construire", exact ? "et ça continue" : "jusqu'ici"],
+    since: (years, start) => `${years} ans · depuis ${start}`,
+    sinceYear: (years, year) => `${years}+ ans · depuis ${year}`,
+    startMonth: (d) => d.toLocaleDateString("fr-FR", { month: "short", year: "numeric", timeZone: "UTC" }),
+    updated: ["dépôts mis à jour", "ces 12 derniers mois"],
+    split: (pub, priv) => `${pub} publics · ${priv} privés`,
+    npmOne: (name) => ["téléchargements npm", `de ${name}`],
+    npmOneCaption: "depuis la publication",
+    npmMany: (k) => ["téléchargements npm", `sur ${k} paquets`],
+    checks: ["vérifications de", "thèmes réussies"],
+    of: (a, b) => `${a} sur ${b}`,
+    codeLabel: (repos) => `lignes de code (estimation), ${repos} dépôts hors forks`,
+    codeDetail: (mb, k) => `${mb} Mo en ${k} langages · GitHub Linguist`,
+    contributions: ["pull requests ouvertes", "fusionnées en 12 mois", "issues ouvertes"],
+    repos: (pub, priv) => `dépôts · ${pub} publics, ${priv} privés`,
+    footer: (date) => `Vérifiée chaque jour · dernier changement ${date}`,
+    privacy: "dépôts privés comptés, jamais nommés",
+    alt: (themes, npm, updated, passed) =>
+      `Mickaël Lherminez, Senior Frontend Engineer et Tech Lead. 365 Day & Night, ${themes} thèmes, recommandés dans la documentation de VS Code. ${npm} téléchargements npm, ${updated} dépôts mis à jour en 12 mois, ${passed} vérifications automatiques réussies.`,
+  },
+};
+let L = I18N.en; // the language being drawn
 
 // Brand kit colours
 const PALETTES = {
@@ -26,7 +90,7 @@ const PALETTES = {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n = (v) => {
   if (!Number.isSafeInteger(v) || v < 0) throw new Error("data/ holds a value that is not a positive integer");
-  return v.toLocaleString("en-US");
+  return v.toLocaleString("en-US").replace(/,/g, L.sep);
 };
 
 const fontFace = (family, file, weight) =>
@@ -101,7 +165,7 @@ function wheel(p, month) {
     }
     out += anim("fade", 1.0 + i * 0.11, cells);
     const [x, y] = point(317, i * 30 + 15).split(" ");
-    out += t(x, Number(y) + 6, MONTHS[i].slice(0, 3).toUpperCase(), { size: 16, font: MONO, anchor: "middle", fill: i === month ? p.accent : p.mute, weight: i === month ? 700 : 400 });
+    out += t(x, Number(y) + 6, L.wheel[i], { size: 16, font: MONO, anchor: "middle", fill: i === month ? p.accent : p.mute, weight: i === month ? 700 : 400 });
   }
   // slow hand that walks through the year
   out += `<g class="sweep"><path d="${sector(105, 300, 0, 30)}" fill="none" stroke="${p.fg}" stroke-width="2" stroke-opacity=".7" stroke-linejoin="round"/></g>`;
@@ -125,16 +189,16 @@ function experience(today) {
   const beforeAnniversary = d.getUTCMonth() < s.getUTCMonth() || (d.getUTCMonth() === s.getUTCMonth() && d.getUTCDate() < s.getUTCDate());
   const years = d.getUTCFullYear() - s.getUTCFullYear() - (beforeAnniversary ? 1 : 0);
   if (exact) {
-    return { value: n(days), caption: `${years} years · since ${MONTHS[s.getUTCMonth()].slice(0, 3)} ${s.getUTCFullYear()}` };
+    return { value: n(days), caption: L.since(years, L.startMonth(s)) };
   }
-  return { value: `~${n(Math.round(days / 50) * 50)}`, caption: `${years}+ years · since ${config.careerStartYear}` };
+  return { value: `~${n(Math.round(days / 50) * 50)}`, caption: L.sinceYear(years, config.careerStartYear) };
 }
 
 function render(mode) {
   const p = PALETTES[mode];
   const today = stats.updatedAt;
   const month = Number(today.slice(5, 7)) - 1;
-  const date = new Date(`${today}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const date = new Date(`${today}T12:00:00Z`).toLocaleDateString(L.locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const { repos, contributions: c, npm, audit } = stats;
   const out = [];
 
@@ -145,22 +209,20 @@ function render(mode) {
   out.push(`<rect class="cover" x="220" y="166" width="718" height="90" fill="${p.bg}"/>`);
   out.push(`<g class="caret"><rect class="blink" x="940" y="232" width="38" height="9" rx="2" fill="${p.second}"/></g>`);
   out.push(anim("in", 1.9, t(600, 284, "Senior Frontend Engineer & Tech Lead · Vue.js · React · TypeScript", { size: 24, weight: 500, anchor: "middle", fill: p.accent })));
-  out.push(anim("in", 2.1, t(600, 322, "I build interfaces people can read, and the tools that prove it.", { size: 22, anchor: "middle", fill: p.mute })));
+  out.push(anim("in", 2.1, t(600, 322, L.tagline, { size: 22, anchor: "middle", fill: p.mute })));
 
   // Year wheel and 365 Day & Night
   out.push(wheel(p, month));
   let side = t(752, 468, "// open source", { size: 17, font: MONO, fill: p.accent });
   side += t(752, 526, "365 Day & Night", { size: 46, font: DISP, weight: 800, fill: p.fg, spacing: -1 });
-  side += t(752, 572, `${n(audit.themes)} accessible VS Code themes:`, { size: 22, fill: p.fg });
-  side += t(752, 604, "12 months, each in Light, Dark", { size: 22, fill: p.fg });
-  side += t(752, 636, "and two High Contrast variants.", { size: 22, fill: p.fg });
+  L.themes(n(audit.themes)).forEach((line, k) => (side += t(752, 572 + k * 32, line, { size: 22, fill: p.fg })));
   out.push(anim("in", 2.4, side));
   let box = `<rect x="752" y="670" width="392" height="144" rx="18" fill="${p.box}"/>`;
-  box += t(776, 718, "Recommended in the", { size: 31, font: DISP, weight: 800, fill: p.onBox });
-  box += t(776, 754, "official VS Code docs", { size: 31, font: DISP, weight: 800, fill: p.onBox });
-  box += t(776, 790, "for color vision accessibility", { size: 15, font: MONO, fill: p.onBox });
+  box += t(776, 718, L.box[0], { size: 31, font: DISP, weight: 800, fill: p.onBox });
+  box += t(776, 754, L.box[1], { size: 31, font: DISP, weight: 800, fill: p.onBox });
+  box += t(776, 790, L.box[2], { size: 15, font: MONO, fill: p.onBox });
   out.push(anim("in", 2.7, box));
-  let today4 = t(752, 862, `this month · ${MONTHS[month]}`, { size: 15, font: MONO, fill: p.mute });
+  let today4 = t(752, 862, L.thisMonth(L.months[month]), { size: 15, font: MONO, fill: p.mute });
   ["Light", "HC Light", "Dark", "HC Dark"].forEach((label, j) => {
     const x = 752 + j * 101;
     const [bg, fg, accent, keyword, fn] = themes[month][j];
@@ -180,12 +242,12 @@ function render(mode) {
   const bar = (x, share, color) =>
     `<rect x="${x}" y="1222" width="224" height="12" rx="4" fill="${p.line}" fill-opacity=".6"/><rect class="grow" style="animation-delay:1.4s" x="${x}" y="1222" width="${Math.max(6, Math.round(224 * share))}" height="12" rx="4" fill="${color}"/>`;
   const headline = [
-    { value: exp.value, label: ["days of building", config.careerStartDate ? "and counting" : "so far"], share: 1, color: p.second, caption: [exp.caption] },
-    { value: n(repos.updated12m), label: ["repositories updated", "in the last 12 months"], share: repos.updated12m ? repos.updated12mPublic / repos.updated12m : 0, color: p.second, caption: [`${n(repos.updated12mPublic)} public · ${n(repos.updated12mPrivate)} private`] },
+    { value: exp.value, label: L.days(Boolean(config.careerStartDate)), share: 1, color: p.second, caption: [exp.caption] },
+    { value: n(repos.updated12m), label: L.updated, share: repos.updated12m ? repos.updated12mPublic / repos.updated12m : 0, color: p.second, caption: [L.split(n(repos.updated12mPublic), n(repos.updated12mPrivate))] },
     packages.length === 1
-      ? { value: n(npmTotal), label: ["npm downloads of", packages[0]], share: 1, color: p.second, caption: ["all-time total"] }
-      : { value: n(npmTotal), label: ["npm downloads", `across ${packages.length} packages`], share: npmTotal ? Math.max(...Object.values(npm)) / npmTotal : 0, color: p.second, caption: Object.entries(npm).map(([name, v]) => `${name} ${n(v)}`) },
-    { value: n(audit.passed), label: ["automated theme", "checks passed"], share: audit.total ? audit.passed / audit.total : 0, color: p.second, caption: [`${n(audit.passed)} of ${n(audit.total)}`] },
+      ? { value: n(npmTotal), label: L.npmOne(packages[0]), share: 1, color: p.second, caption: [L.npmOneCaption] }
+      : { value: n(npmTotal), label: L.npmMany(packages.length), share: npmTotal ? Math.max(...Object.values(npm)) / npmTotal : 0, color: p.second, caption: Object.entries(npm).map(([name, v]) => `${name} ${n(v)}`) },
+    { value: n(audit.passed), label: L.checks, share: audit.total ? audit.passed / audit.total : 0, color: p.second, caption: [L.of(n(audit.passed), n(audit.total))] },
   ];
   headline.forEach((h, i) => {
     const x = 56 + i * 272 + (i ? 24 : 0);
@@ -218,20 +280,22 @@ function render(mode) {
   });
   const panelBottom = 1512 + line * 30 + 30;
   out.push(`<rect x="32" y="1320" width="1136" height="${panelBottom - 1320}" rx="20" fill="${p.panel}"/>`);
-  const big = `≈${n(Math.round(code.bytes / bytesPerLine / 1000) * 1000)}`;
-  const labelX = 56 + Math.round(big.replace(/,/g, "").length * 66 + (big.split(",").length - 1) * 30) + 28;
+  // "~" rather than "≈": the display font has no "≈"
+  const big = `~${n(Math.round(code.bytes / bytesPerLine / 1000) * 1000)}`;
+  const separators = big.split(L.sep).length - 1;
+  const labelX = 56 + Math.round((big.length - separators) * 66 + separators * 30) + 28;
   out.push(t(56, 1448, big, { size: 108, font: DISP, weight: 800, fill: p.fg, spacing: -3 }));
-  out.push(t(labelX, 1414, `lines of code (estimated), ${n(code.repos)} non-fork repos`, { size: 21, fill: p.fg }));
-  out.push(t(labelX, 1444, `${(code.bytes / 1e6).toFixed(1)} MB in ${categories.length} languages · GitHub Linguist`, { size: 19, fill: p.mute }));
+  out.push(t(labelX, 1414, L.codeLabel(n(code.repos)), { size: 21, fill: p.fg }));
+  out.push(t(labelX, 1444, L.codeDetail((code.bytes / 1e6).toFixed(1).replace(".", L.decimal), categories.length), { size: 19, fill: p.mute }));
   out.push(...tags);
 
   // Contributions
   let y = panelBottom + 76;
   [
-    [`${n(c.prsOpened)}+`, "pull requests opened"],
-    [`${n(c.prsMerged12m)}+`, "merged in 12 months"],
-    [`${n(c.issuesOpened)}+`, "issues opened"],
-    [n(repos.total), `repos · ${n(repos.public)} public, ${n(repos.private)} private`],
+    [`${n(c.prsOpened)}+`, L.contributions[0]],
+    [`${n(c.prsMerged12m)}+`, L.contributions[1]],
+    [`${n(c.issuesOpened)}+`, L.contributions[2]],
+    [n(repos.total), L.repos(n(repos.public), n(repos.private))],
   ].forEach(([value, label], i) => {
     const x = 56 + i * 272 + (i ? 24 : 0);
     out.push(anim("in", 1.0 + i * 0.12, t(x, y, value, { size: 48, font: DISP, weight: 800, fill: i === 3 ? p.fg : p.accent }) + t(x, y + 30, label, { size: i === 3 ? 16 : 18, fill: p.mute })));
@@ -239,12 +303,12 @@ function render(mode) {
 
   y += 66;
   out.push(`<line x1="56" y1="${y}" x2="1144" y2="${y}" stroke="${p.line}"/>`);
-  out.push(t(56, y + 38, `Checked daily · last change ${date}`, { size: 15, font: MONO, fill: p.mute }));
-  out.push(t(1144, y + 38, "private repos are counted, never named", { size: 15, font: MONO, fill: p.mute, anchor: "end" }));
+  out.push(t(56, y + 38, L.footer(date), { size: 15, font: MONO, fill: p.mute }));
+  out.push(t(1144, y + 38, L.privacy, { size: 15, font: MONO, fill: p.mute, anchor: "end" }));
   const H = y + 66;
 
-  const label = `Mickaël Lherminez, Senior Frontend Engineer and Tech Lead. 365 Day & Night, ${audit.themes} themes, recommended in the VS Code docs. ${n(npmTotal)} npm downloads, ${n(repos.updated12m)} repositories updated in 12 months, ${n(audit.passed)} automated checks passed.`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+  const label = L.alt(n(audit.themes), n(npmTotal), n(repos.updated12m), n(audit.passed));
+  return `<svg xmlns="http://www.w3.org/2000/svg" lang="${L.locale.slice(0, 2)}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
 <title>${esc(label)}</title>
 <style>${FONTS}${MOTION}</style>
 <rect width="${W}" height="${H}" rx="24" fill="${p.bg}"/>
@@ -253,5 +317,9 @@ ${out.join("\n")}
 `;
 }
 
-for (const mode of ["night", "day"]) writeFileSync(`${root}assets/profile-${mode}.svg`, render(mode));
+// English cards keep their original names (README.md); French ones get a -fr suffix (Readme-fr.md).
+for (const lang of ["en", "fr"]) {
+  L = I18N[lang];
+  for (const mode of ["night", "day"]) writeFileSync(`${root}assets/profile-${mode}${lang === "en" ? "" : `-${lang}`}.svg`, render(mode));
+}
 console.log("Card rendered.");

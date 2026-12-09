@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-night.svg">
-  <img src="assets/profile-day.svg" width="100%" alt="Mickaël Lherminez, Senior Frontend Engineer et Tech Lead. 365 Day & Night, 48 thèmes VS Code accessibles recommandés dans la documentation de VS Code, avec des chiffres GitHub et npm mis à jour chaque jour.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-night-fr.svg">
+  <img src="assets/profile-day-fr.svg" width="100%" alt="Mickaël Lherminez, Senior Frontend Engineer et Tech Lead. 365 Day & Night, 48 thèmes VS Code accessibles recommandés dans la documentation de VS Code, avec des chiffres GitHub et npm mis à jour chaque jour.">
 </picture>
 
 # Bonjour, je suis Mickaël <img src="https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif" width="28" alt="Main qui salue">
