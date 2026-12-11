@@ -16,7 +16,7 @@
     "issuesOpened": 131
   },
   "npm": {
-    "vscode-theme-audit": 1638
+    "vscode-theme-audit": 1817
   },
   "audit": {
     "themes": 48,
@@ -24,7 +24,7 @@
     "total": 20316
   },
   "code": {
-    "bytes": 37060034,
+    "bytes": 37060516,
     "repos": 152,
     "languages": [
       "HTML",
