@@ -18,8 +18,10 @@ concurrency:
 
 # Two jobs, so that no step can both read private data and push code:
 #  - collect holds the GitHub App key (read-only, one-hour tokens) but can only read this repository;
-#  - publish can push to master but never sees the key or a token.
+#  - publish can push the generated card but never sees the key or a token.
 # The only thing passed between them is the figures, checked again before use.
+# The card (data/stats.json and assets/profile-*.svg) lives on the output branch, checked out in card/:
+# the bot never commits to master, so master only holds the code.
 jobs:
   collect:
     if: github.ref == 'refs/heads/master'
@@ -34,6 +36,13 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
+
+      - name: Check out the card (output branch)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: output
+          path: card
           persist-credentials: false
 
       - name: Run the tests
@@ -56,6 +65,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Only this checkout keeps the push credential: the bot commits from card/, on the output branch.
+      - name: Check out the card (output branch)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: output
+          path: card
 
       - name: Check and store the figures
         env:
@@ -66,11 +84,12 @@ jobs:
         run: node scripts/render.mjs
 
       # Nothing is committed when only the date changed: store-stats.mjs then leaves stats.json as it was.
-      - name: Publish
+      - name: Publish to the output branch
+        working-directory: card
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/stats.json assets/profile-*.svg
           git diff --cached --quiet && exit 0
           git commit -m "chore: refresh profile card"
-          git push
+          git push origin HEAD:output

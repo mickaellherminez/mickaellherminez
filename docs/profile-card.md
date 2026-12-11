@@ -1,6 +1,8 @@
 # Carte de profil : installation et sécurité
 
-Chaque jour, GitHub Actions relit les chiffres, redessine la carte en anglais (`assets/profile-night.svg`, `assets/profile-day.svg`) et en français (`assets/profile-night-fr.svg`, `assets/profile-day-fr.svg`), puis les enregistre sur `master`. Si seule la date a changé, rien n'est enregistré : pas de commit vide.
+Chaque jour, GitHub Actions relit les chiffres, redessine la carte en anglais (`assets/profile-night.svg`, `assets/profile-day.svg`) et en français (`assets/profile-night-fr.svg`, `assets/profile-day-fr.svg`), puis les enregistre sur la branche `output`, avec `data/stats.json`. Si seule la date a changé, rien n'est enregistré : pas de commit vide.
+
+Le robot ne commite jamais sur `master` : cette branche ne contient que le code, et son propriétaire reste le seul contributeur. Les README affichent les images directement depuis `output` (adresse `raw.githubusercontent.com`) : GitHub les garde en cache quelques minutes après chaque mise à jour.
 
 ## Installation (une seule fois)
 
@@ -29,10 +31,10 @@ L'accès à vos dépôts passe par une application GitHub privée. Il n'y a aucu
 - **Jetons courts et limités.** Le jeton fabriqué à chaque lancement dure une heure, ne peut que lire (Metadata, Issues, Pull requests) et est révoqué en fin de job. Il n'a jamais accès au code.
 - **Deux jobs.** Aucune étape ne peut à la fois lire des données privées et modifier le dépôt :
 
-| Job | Voit la clé et le jeton | Peut écrire sur `master` | Rôle |
+| Job | Voit la clé et le jeton | Peut écrire dans le dépôt | Rôle |
 | --- | --- | --- | --- |
 | `collect` | Oui | Non (lecture seule) | Lance les tests, puis relève les totaux |
-| `publish` | Non | Oui | Vérifie les totaux, redessine la carte, enregistre |
+| `publish` | Non | Oui (commite sur `output`) | Vérifie les totaux, redessine la carte, enregistre |
 
 - **Contrôle des totaux.** Seuls les totaux passent d'un job à l'autre. `scripts/store-stats.mjs` refuse tout ce qui n'est pas exactement la liste attendue d'entiers positifs et de noms de langages : un nom de dépôt ou un titre ne peut pas être publié, même par erreur.
 
@@ -55,7 +57,7 @@ L'historique permet de voir quels jours les totaux ont bougé, activité privée
 - Relire toute pull request qui touche `scripts/`, `test/` ou `.github/` avant de la fusionner : le code présent sur `master` s'exécute à côté de la clé.
 - Ne pas ajouter d'action tierce au workflow.
 - Au moindre doute : Settings › Applications › Installed GitHub Apps › Suspend (ou supprimer la clé). La carte reste affichée avec les derniers chiffres.
-- `master` n'est pas protégée aujourd'hui. Si vous la protégez, le `git push` du job `publish` sera refusé tant que vous n'aurez pas prévu une exception pour lui.
+- Protéger `master` ne gêne pas le workflow, qui ne pousse que sur `output`. Ne protégez pas `output`, sinon le `git push` du job `publish` sera refusé.
 
 ## Tests
 
@@ -64,6 +66,17 @@ node --test
 ```
 
 Ils tournent aussi dans le workflow, avant la collecte : s'ils échouent, rien n'est publié.
+
+## Regénérer la carte sur son Mac
+
+La carte et ses chiffres sont sur la branche `output`. Une seule fois, la récupérer dans le dossier `card/` (ignoré par `master`) :
+
+```bash
+git fetch origin output
+git worktree add card output
+```
+
+Ensuite, `git -C card pull` récupère les derniers chiffres et `node scripts/render.mjs` redessine les SVG dans `card/assets/`. Inutile de les commiter : le workflow le fait chaque jour.
 
 ## Lignes de code (estimation)
 

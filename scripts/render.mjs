@@ -1,14 +1,20 @@
-// Draws assets/profile-night.svg and assets/profile-day.svg from the files in data/.
+// Draws the cards (card/assets/profile-*.svg) from card/data/stats.json and the files in data/.
+// card/ is the output branch: locally, check it out once with `git worktree add card output`.
 // No dependencies and no network access.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const card = `${root}card/`;
+if (!existsSync(`${card}data/stats.json`)) {
+  console.error("card/data/stats.json is missing: run `git worktree add card output` first.");
+  process.exit(1);
+}
 const text = (p) => readFileSync(root + p, "utf8");
 const json = (p) => JSON.parse(text(p));
 
 const config = json("data/config.json");
-const stats = json("data/stats.json");
+const stats = JSON.parse(readFileSync(`${card}data/stats.json`, "utf8"));
 const themes = json("data/themes.json");
 
 const W = 1200;
@@ -320,6 +326,6 @@ ${out.join("\n")}
 // English cards keep their original names (README.md); French ones get a -fr suffix (Readme-fr.md).
 for (const lang of ["en", "fr"]) {
   L = I18N[lang];
-  for (const mode of ["night", "day"]) writeFileSync(`${root}assets/profile-${mode}${lang === "en" ? "" : `-${lang}`}.svg`, render(mode));
+  for (const mode of ["night", "day"]) writeFileSync(`${card}assets/profile-${mode}${lang === "en" ? "" : `-${lang}`}.svg`, render(mode));
 }
 console.log("Card rendered.");

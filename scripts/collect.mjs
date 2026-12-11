@@ -1,4 +1,5 @@
-// Refreshes data/stats.json. This repository and its Actions logs are PUBLIC, so:
+// Refreshes card/data/stats.json (the output branch, checked out in card/).
+// This repository and its Actions logs are PUBLIC, so:
 //  - only integers, language names and today's date are ever written;
 //  - nothing returned by the GitHub API is ever printed, not even in errors;
 //  - credentials are sent to api.github.com only, and redirects are refused.
@@ -171,15 +172,16 @@ export async function collect({ token, config, previous, now = Date.now(), fetch
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const read = (p) => JSON.parse(readFileSync(root + p, "utf8"));
+  const card = `${root}card/`;
+  const read = (p) => JSON.parse(readFileSync(p, "utf8"));
   let token;
   try {
-    const config = read("data/config.json");
+    const config = read(`${root}data/config.json`);
     token = await installationToken({ appId: process.env.APP_ID, privateKey: process.env.APP_PRIVATE_KEY ?? "", login: config.login });
     // Hide the token from the logs, should anything ever print it.
     if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${token}`);
-    const stats = await collect({ token, config, previous: read("data/stats.json"), rebaseline: process.env.REBASELINE === "true" });
-    writeFileSync(`${root}data/stats.json`, `${JSON.stringify(stats, null, 2)}\n`);
+    const stats = await collect({ token, config, previous: read(`${card}data/stats.json`), rebaseline: process.env.REBASELINE === "true" });
+    writeFileSync(`${card}data/stats.json`, `${JSON.stringify(stats, null, 2)}\n`);
     // In GitHub Actions, hand the figures to the publish job, which never sees any credential.
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `stats=${JSON.stringify(stats)}\n`);
     console.log("Figures refreshed.");

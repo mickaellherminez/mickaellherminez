@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-night.svg">
-  <img src="assets/profile-day.svg" width="100%" alt="Mickaël Lherminez, Senior Frontend Engineer and Tech Lead. 365 Day & Night, 48 accessible VS Code themes recommended in the VS Code docs, with live GitHub and npm figures.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mickaellherminez/mickaellherminez/output/assets/profile-night.svg">
+  <img src="https://raw.githubusercontent.com/mickaellherminez/mickaellherminez/output/assets/profile-day.svg" width="100%" alt="Mickaël Lherminez, Senior Frontend Engineer and Tech Lead. 365 Day & Night, 48 accessible VS Code themes recommended in the VS Code docs, with live GitHub and npm figures.">
 </picture>
 
 # Hi, I'm Mickaël <img src="https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif" width="28" alt="Waving hand">

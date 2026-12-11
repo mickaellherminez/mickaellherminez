@@ -1,6 +1,6 @@
-// Runs in the publish job, which can push to master but never sees any credential.
+// Runs in the publish job, which can push the output branch but never sees any credential.
 // Receives the figures from the collect job (STATS), refuses anything that is not
-// exactly the expected totals, and writes data/stats.json only when a figure changed
+// exactly the expected totals, and writes card/data/stats.json only when a figure changed
 // (or the month did, since the card shows it): no commit just for a new date.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -45,11 +45,12 @@ export function hasNews(next, previous) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const root = fileURLToPath(new URL("..", import.meta.url));
-  const read = (p) => JSON.parse(readFileSync(root + p, "utf8"));
+  const card = `${root}card/`;
+  const read = (p) => JSON.parse(readFileSync(p, "utf8"));
   try {
-    const next = validateStats(JSON.parse(process.env.STATS ?? ""), read("data/config.json").npmPackages);
-    if (hasNews(next, read("data/stats.json"))) {
-      writeFileSync(`${root}data/stats.json`, `${JSON.stringify(next, null, 2)}\n`);
+    const next = validateStats(JSON.parse(process.env.STATS ?? ""), read(`${root}data/config.json`).npmPackages);
+    if (hasNews(next, read(`${card}data/stats.json`))) {
+      writeFileSync(`${card}data/stats.json`, `${JSON.stringify(next, null, 2)}\n`);
       console.log("Figures stored.");
     } else {
       console.log("Only the date changed: nothing to publish.");
