@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "repos": {
     "total": 157,
     "public": 26,
@@ -16,7 +16,7 @@
     "issuesOpened": 131
   },
   "npm": {
-    "vscode-theme-audit": 1817
+    "vscode-theme-audit": 1855
   },
   "audit": {
     "themes": 48,
