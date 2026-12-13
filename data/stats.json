@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-13",
   "repos": {
-    "total": 157,
+    "total": 156,
     "public": 26,
-    "private": 131,
+    "private": 130,
     "forks": 5,
     "archived": 1,
-    "updated12m": 50,
+    "updated12m": 49,
     "updated12mPublic": 12,
-    "updated12mPrivate": 38
+    "updated12mPrivate": 37
   },
   "contributions": {
     "prsOpened": 228,
@@ -16,7 +16,7 @@
     "issuesOpened": 131
   },
   "npm": {
-    "vscode-theme-audit": 1855
+    "vscode-theme-audit": 1872
   },
   "audit": {
     "themes": 48,
@@ -24,8 +24,8 @@
     "total": 20316
   },
   "code": {
-    "bytes": 37060516,
-    "repos": 152,
+    "bytes": 36472048,
+    "repos": 151,
     "languages": [
       "HTML",
       "JavaScript",
@@ -37,12 +37,12 @@
       "Vue",
       "SCSS",
       "Vim Script",
-      "Java",
-      "Blade",
       "Svelte",
+      "Java",
       "PLpgSQL",
       "TSQL",
       "Shell",
+      "Blade",
       "PLSQL",
       "HCL",
       "Groovy",
