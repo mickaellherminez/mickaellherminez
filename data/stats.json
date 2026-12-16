@@ -11,12 +11,12 @@
     "updated12mPrivate": 37
   },
   "contributions": {
-    "prsOpened": 238,
-    "prsMerged12m": 228,
+    "prsOpened": 242,
+    "prsMerged12m": 232,
     "issuesOpened": 138
   },
   "npm": {
-    "vscode-theme-audit": 1920
+    "vscode-theme-audit": 1938
   },
   "audit": {
     "themes": 48,
@@ -24,7 +24,7 @@
     "total": 20316
   },
   "code": {
-    "bytes": 36587677,
+    "bytes": 36608743,
     "repos": 151,
     "languages": [
       "HTML",
