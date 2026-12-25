@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "repos": {
     "total": 159,
     "public": 27,
@@ -16,7 +16,7 @@
     "issuesOpened": 229
   },
   "npm": {
-    "vscode-theme-audit": 2028
+    "vscode-theme-audit": 2035
   },
   "audit": {
     "themes": 48,
@@ -24,7 +24,7 @@
     "total": 20316
   },
   "code": {
-    "bytes": 38585002,
+    "bytes": 38718944,
     "repos": 153,
     "languages": [
       "HTML",
