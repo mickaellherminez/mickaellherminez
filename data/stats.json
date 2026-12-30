@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "repos": {
     "total": 159,
     "public": 27,
@@ -11,12 +11,12 @@
     "updated12mPrivate": 38
   },
   "contributions": {
-    "prsOpened": 351,
-    "prsMerged12m": 332,
-    "issuesOpened": 294
+    "prsOpened": 373,
+    "prsMerged12m": 352,
+    "issuesOpened": 300
   },
   "npm": {
-    "vscode-theme-audit": 2086
+    "vscode-theme-audit": 2087
   },
   "audit": {
     "themes": 48,
@@ -24,7 +24,7 @@
     "total": 20316
   },
   "code": {
-    "bytes": 41088627,
+    "bytes": 41766499,
     "repos": 153,
     "languages": [
       "HTML",
